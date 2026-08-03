@@ -1,1 +1,1 @@
-"""ColQwen2.5-v1.2 (byaldi) late-interaction page-image embeddings. Implemented in M1."""
+"""ColQwen2.5-v0.2 (colpali-engine) late-interaction page-image embeddings. Implemented in M1."""

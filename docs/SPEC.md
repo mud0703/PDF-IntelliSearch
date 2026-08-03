@@ -12,7 +12,7 @@ Two swim-lanes, left-to-right.
 **Ingest lane:**
 ```
 PDF upload → Azure Blob Storage → pdf2image worker (containerised)
-  → ColQwen2.5-v1.2 embeddings → Qdrant multi-vector collection
+  → ColQwen2.5-v0.2 embeddings → Qdrant multi-vector collection
      (page_id → N×D vectors + thumbnail URL)
 ```
 
@@ -35,7 +35,7 @@ User question → FastAPI /query → input guardrail (Presidio + topic rail)
 ## Milestone checklist (14 days, ~20 h at 10 h/week)
 
 - [ ] **M0 — Day 0 prep (~4 h, before Day 1):** `notebooks/00_rag_fundamentals.ipynb` — plain text-RAG from scratch (raw Qdrant + OpenAI SDK, chunking, hybrid BM25+dense with RRF, bge-reranker-v2). Exists so I can whiteboard vanilla RAG blind in an interview.
-- [ ] **M1 — Days 1–2 (~3 h):** Repo scaffold, Qdrant in Docker, byaldi + ColQwen loaded, 3 sample PDFs indexed, top-K retrieval verified visually in a notebook.
+- [ ] **M1 — Days 1–2 (~3 h):** Repo scaffold, Qdrant in Docker, colpali-engine + ColQwen loaded, 3 sample PDFs indexed, top-K retrieval verified visually in a notebook.
 - [ ] **M2 — Days 3–4 (~3 h):** Azure OpenAI GPT-4o multimodal call — page images in the message payload; `POST /query` in FastAPI returning `QueryResponse` (Pydantic).
 - [ ] **M3 — Days 5–6 (~3 h):** Gradio UI with page-thumbnail carousel + SSE token streaming; click-through to original PDF page.
 - [ ] **M4 — Day 7 (~2 h):** Guardrails — Presidio PII redaction on input, topic rail on input, Ragas faithfulness at inference returned in the response.
@@ -85,8 +85,8 @@ Report all three side-by-side in `docs/eval-results.md`.
    The whole architecture hinges on this.
    **De-risk (30 min):** one `chat.completions.create` call with 5 page images + one question via the Azure OpenAI SDK. Measure latency, tokens, and whether it hallucinates when the answer isn't in the images.
 
-2. **ColQwen2.5-v1.2 memory footprint + inference latency on a laptop / cheap Azure VM.**
-   **De-risk (45 min):** `pip install byaldi`, index a 50-page PDF locally, measure peak RAM/VRAM and query latency. If CPU-only > 3 s, decide upfront that dev needs a GPU box (Modal / g4dn). Don't discover this on Day 8.
+2. **ColQwen2.5-v0.2 memory footprint + inference latency on a laptop / cheap Azure VM.**
+   **De-risk (45 min):** `pip install colpali-engine`, index a 50-page PDF locally, measure peak RAM/VRAM and query latency. If CPU-only > 3 s, decide upfront that dev needs a GPU box (Modal / g4dn). Don't discover this on Day 8. (Note: `byaldi`, the wrapper originally planned here, cannot load ColQwen2.5 — see M1 notebook — so this de-risk uses `colpali-engine` directly.)
 
 3. **Qdrant multi-vector schema for ColPali (many vectors per page, MaxSim scoring).**
    Wrong schema silently kills recall and you'll blame the model.
@@ -96,7 +96,7 @@ Report all three side-by-side in `docs/eval-results.md`.
    Likely not out of the box.
    **De-risk (45 min):** run Ragas text faithfulness against OCR'd text of the same retrieved pages. If it works, keep OCR'd text alongside the image *for eval only* — retrieval stays image-native. If not, use Claude Sonnet as LLM-as-judge and document it clearly in the README.
 
-5. **Azure Container Apps cold-start with a byaldi image (PyTorch + transformers + poppler = large).**
+5. **Azure Container Apps cold-start with a colpali-engine image (PyTorch + transformers + poppler = large).**
    Cold starts > 60 s make a live demo look broken.
    **De-risk (30 min):** `docker image ls` after local build. If > 4 GB, plan a two-service split (embedding worker separate from query API) now, not during M6.
 
@@ -108,7 +108,7 @@ Report all three side-by-side in `docs/eval-results.md`.
 |---|---|---|
 | **Azure subscription** | ACA, Blob, Key Vault | New account = €200 credit / 30 days (verify current offer). |
 | **Azure OpenAI** + **GPT-4o deployment** | Vision-LLM | Not free; budget €5–15 total. Verify access requirements for your tenant type before Day 1. Use Sweden Central or West Europe (check GPT-4o availability at time of setup). |
-| **HuggingFace account + token** | Pull `vidore/colqwen2.5-v1.2` | Free. Accept the model licence once before Day 1. |
+| **HuggingFace account + token** | Pull `vidore/colqwen2.5-v0.2` | Free. Accept the model licence once before Day 1. |
 | **LangFuse Cloud** (cloud.langfuse.com) | Traces, evals, prompt versioning | Free tier sufficient for this project. |
 | **GitHub** repo + Actions | CI + README | Free for public repos. |
 | **GHCR** | Image hosting for ACA | Free for public. Simpler than Docker Hub. |

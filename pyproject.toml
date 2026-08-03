@@ -16,9 +16,13 @@ dependencies = [
 
 [project.optional-dependencies]
 # M1 — ingest lane: pdf2image worker, ColQwen embeddings, Qdrant, Azure Blob
+# NOTE: byaldi cannot load ColQwen2.5 (it only supports ColPali/ColQwen2 — Qwen2-VL,
+# not Qwen2.5-VL — and its model-name routing mis-detects "colqwen2.5-*" as ColQwen2,
+# crashing on a weight-shape mismatch). Use colpali-engine directly instead.
 ingest = [
     "pdf2image>=1.17",
-    "byaldi>=0.0.7",
+    "colpali-engine>=0.3.4,<0.4.0",
+    "accelerate>=1.1",
     "qdrant-client>=1.12",
     "azure-storage-blob>=12.24",
 ]

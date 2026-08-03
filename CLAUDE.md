@@ -4,7 +4,7 @@
 Multimodal RAG over technical PDFs — page-image retrieval (ColPali/ColQwen) + a vision-LLM (GPT-4o), answers cite the exact source page. Portfolio project — code quality is the product.
 
 ## Stack
-Python 3.12, uv, FastAPI, Qdrant (multi-vector), byaldi + ColQwen2.5-v1.2, Azure OpenAI (GPT-4o), Gradio, Redis (semantic cache), LangFuse, Ragas,
+Python 3.12, uv, FastAPI, Qdrant (multi-vector), colpali-engine + ColQwen2.5-v0.2, Azure OpenAI (GPT-4o), Gradio, Redis (semantic cache), LangFuse, Ragas,
 Docker, GitHub Actions, Azure (Container Apps, Blob Storage, Key Vault).
 
 ## Layout
