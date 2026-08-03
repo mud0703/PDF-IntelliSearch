@@ -22,7 +22,7 @@ Ask natural-language questions over technical PDFs — datasheets, schematics, s
 
 ## Tech stack
 
-- **Retrieval:** ColQwen2.5-v1.2 (byaldi) page-image embeddings, Qdrant multi-vector (MaxSim)
+- **Retrieval:** ColQwen2.5-v0.2 (colpali-engine) page-image embeddings, Qdrant multi-vector (MaxSim)
 - **Generation:** Azure OpenAI GPT-4o (multimodal), Qwen2.5-VL fallback
 - **API:** FastAPI, Pydantic
 - **UI:** Gradio, SSE streaming
